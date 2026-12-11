@@ -6,13 +6,11 @@ public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderC
 {
     public CreateOrderCommandValidator()
     {
-        // ── customerId ───────────────────────────────────────────────────────
         RuleFor(x => x.customerId)
             .NotEmpty()
             .WithMessage("CustomerId wajib diisi.")
             .WithErrorCode("CUSTOMER_ID_REQUIRED");
 
-        // ── shippingAddress ──────────────────────────────────────────────────
         RuleFor(x => x.shippingAddress)
             .NotEmpty()
             .WithMessage("ShippingAddress wajib diisi.")
@@ -21,13 +19,11 @@ public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderC
             .WithMessage("ShippingAddress tidak boleh melebihi 500 karakter.")
             .WithErrorCode("SHIPPING_ADDRESS_TOO_LONG");
 
-        // ── orderItems — wajib ada ───────────────────────────────────────────
         RuleFor(x => x.orderItems)
             .NotEmpty()
             .WithMessage("Order harus memiliki setidaknya satu item.")
             .WithErrorCode("ORDER_ITEMS_REQUIRED");
 
-        // ── orderItems — validasi tiap item ─────────────────────────────────
         RuleForEach(x => x.orderItems)
             .ChildRules(item =>
             {
@@ -42,8 +38,6 @@ public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderC
                     .WithErrorCode("QUANTITY_MUST_BE_POSITIVE");
             });
 
-        // ── orderItems — tidak boleh ada productId duplikat ──────────────────
-        // AC-01.4: productId duplikat dalam satu request → 400
         RuleFor(x => x.orderItems)
             .Must(items =>
             {
