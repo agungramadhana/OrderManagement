@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace OrderManagement.Shared.Models.Orders.Create;
+namespace OrderManagement.Shared.Models.Orders;
 
 public sealed class CreateOrderRequest
 {

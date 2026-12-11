@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using OrderManagement.Application.Features.Order.Commands.Create;
-using OrderManagement.Shared.Models.Orders.Create;
+using OrderManagement.Shared.Models.Orders;
 using OrderManagement.WebApi.Infrastructures.Filters;
 
 namespace OrderManagement.WebApi.Controllers;

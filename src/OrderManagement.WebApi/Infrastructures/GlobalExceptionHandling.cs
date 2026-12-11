@@ -27,7 +27,6 @@ namespace OrderManagement.WebApi.Infrastructures
             }
         }
 
-        // Marker: skip the response envelope for specific endpoints.
         public sealed class IgnoreResultManipulatorAttribute : Attribute { }
 
         private static Task HandleAsync(HttpContext context, Exception ex)

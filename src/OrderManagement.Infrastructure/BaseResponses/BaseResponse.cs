@@ -24,7 +24,7 @@
         public string? Method { get; init; }
 
         /// <summary>Response payload on success; null on failure.</summary>
-        public object? Payload { get; init; }
+        public object? Data { get; init; }
 
         /// <summary>
         /// Field-level validation errors, keyed by property name.
@@ -34,7 +34,7 @@
 
         // ── Factories ────────────────────────────────────────────────────────
 
-        public static BaseResponse Ok(object? payload, string path, string method) =>
+        public static BaseResponse Ok(object? data, string path, string method) =>
             new()
             {
                 IsSuccess = true,
@@ -42,7 +42,7 @@
                 Message = "Ok",
                 Path = path,
                 Method = method,
-                Payload = payload
+                Data = data
             };
 
         public static BaseResponse Fail(

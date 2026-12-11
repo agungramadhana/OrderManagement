@@ -24,22 +24,20 @@ namespace OrderManagement.WebApi.Infrastructures
             if (context.Result is not ObjectResult result)
                 return;
 
-            var payload        = result.Value;
+            var data        = result.Value;
             var actionMetadata = context.ActionDescriptor.EndpointMetadata;
 
-            // Endpoints decorated with [IgnoreResultManipulator] bypass the envelope.
             if (actionMetadata.Any(m => m is IgnoreResultManipulatorAttribute))
             {
-                context.Result = new JsonResult(payload, _options);
+                context.Result = new JsonResult(data, _options);
                 return;
             }
 
             var path   = context.HttpContext.Request.Path.HasValue ? context.HttpContext.Request.Path.Value : "";
             var method = context.HttpContext.Request.Method;
 
-            // MediatR Unit (void commands) → no payload.
             var envelope = BaseResponse.Ok(
-                payload is Unit ? null : payload,
+                data is Unit ? null : data,
                 path,
                 method);
 

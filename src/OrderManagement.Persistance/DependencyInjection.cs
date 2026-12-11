@@ -16,6 +16,7 @@ namespace OrderManagement.Persistance
             services.AddScoped<IApplicationDbContext, ApplicationDbContext>();
 
             services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IProductRepository, ProductRepository>();
 
             return services;
         }
