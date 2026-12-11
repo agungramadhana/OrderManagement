@@ -4,6 +4,6 @@ namespace OrderManagement.Application.Interfaces
 {
     public interface IProductRepository
     {
-        Task<List<ProductViewModel>> GetProductAsync(CancellationToken cancellationToken = default);
+        Task<List<ProductViewModel>> GetAllProductAsync(CancellationToken cancellationToken = default);
     }
 }

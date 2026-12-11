@@ -18,7 +18,7 @@ namespace OrderManagement.Persistance.Repositories
             _dbContext = dbContext;
         }
 
-        public async Task<List<ProductViewModel>> GetProductAsync(CancellationToken cancellationToken = default)
+        public async Task<List<ProductViewModel>> GetAllProductAsync(CancellationToken cancellationToken = default)
         {
             var products = await _dbContext.Entity<Product>()
                 .Where(x => !x.IsDeleted)
