@@ -12,6 +12,7 @@ namespace OrderManagement.Shared.Models.Orders
         public string ShippingAddress { get; set; } = string.Empty;
         public decimal TotalAmount { get; set; } = decimal.Zero;
         public OrderStatusEnum Status { get; set; }
+        public DateTime CreatedDate { get; set; }
 
         public List<OrderItemsViewModel> OrderItems = new();
     }

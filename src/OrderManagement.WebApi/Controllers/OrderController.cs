@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using OrderManagement.Application.Features.Order.Commands.Create;
 using OrderManagement.Application.Features.Order.Queries.GetOrderById;
+using OrderManagement.Application.Features.Order.Queries.GetPaginatedOrder;
 using OrderManagement.Shared.Models.Orders;
 using OrderManagement.WebApi.Infrastructures.Filters;
 using System.Threading.Tasks;
@@ -13,6 +14,16 @@ public class OrderController : BaseApiController
     public async Task<IActionResult> GetOrderById(Guid id, CancellationToken ct)
     {
         var query = new GetOrderByIdQuery(id: id);
+
+        var result = await Mediator.Send(query, ct);
+
+        return StatusCode(StatusCodes.Status200OK, result);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetOrderPaginated([FromQuery]PagedOrderRequest request, CancellationToken ct)
+    {
+        var query = new GetPaginatedOrderQuery(request);
 
         var result = await Mediator.Send(query, ct);
 

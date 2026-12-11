@@ -3,7 +3,9 @@ using OrderManagement.Application;
 using OrderManagement.Application.Interfaces;
 using OrderManagement.Domain.Entities;
 using OrderManagement.Infrastructure.Exceptions;
+using OrderManagement.Persistance.Extensions;
 using OrderManagement.Shared.Models.Orders;
+using OrderManagement.Shared.Models.Paginated;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -32,6 +34,7 @@ namespace OrderManagement.Persistance.Repositories
                     ShippingAddress = x.ShippingAddress,
                     TotalAmount = x.TotalAmount,
                     Status = x.Status,
+                    CreatedDate = x.CreatedAt,
                     OrderItems = x.OrderItems.Select(item => new OrderItemsViewModel
                     {
                         Id = item.Id,
@@ -47,6 +50,38 @@ namespace OrderManagement.Persistance.Repositories
                 throw new NotFoundException();
 
             return product;
+        }
+
+        public async Task<PagedResult<OrderViewModel>> GetOrdersAsync(PagedOrderRequest request, CancellationToken cancellationToken = default)
+        {
+            var query = _dbContext.Entity<Order>()
+                .AsNoTracking()
+                .Where(x => !x.IsDeleted)
+                .AsQueryable();
+
+            if (request.Status is not null)
+                query = query.Where(x => x.Status == request.Status);
+
+            if (request.customerId is not null)
+                query = query.Where(x => x.CustomerId == request.customerId);
+
+            if (request.StartDate is not null && request.EndDate is not null)
+                query = query.Where(x => x.CreatedAt >= request.StartDate && x.CreatedAt <= request.EndDate);
+
+            var result = await query.Where(x => !x.IsDeleted)
+                .Select(x => new OrderViewModel
+                {
+                    Id = x.Id,
+                    CustomerId = x.CustomerId,
+                    ShippingAddress = x.ShippingAddress,
+                    TotalAmount = x.TotalAmount,
+                    Status = x.Status,
+                    CreatedDate = x.CreatedAt
+                })
+                .OrderByDescending(x => x.CreatedDate)
+                .ToPagedResultAsync(request.Page, request.Size, cancellationToken);
+
+            return result;
         }
     }
 }

@@ -6,5 +6,6 @@ namespace OrderManagement.Application.Interfaces
     {
         Task<List<ProductViewModel>> GetAllProductAsync(CancellationToken cancellationToken = default);
         Task<int> DeductProductStockAsync(Guid productId, int quantity, CancellationToken cancellationToken = default);
+        
     }
 }

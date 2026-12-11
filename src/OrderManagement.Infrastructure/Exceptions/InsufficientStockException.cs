@@ -9,7 +9,7 @@ namespace OrderManagement.Infrastructure.Exceptions
     {
         public string ErrorCode => "INSUFFICIENT_STOCK";
         public Guid ProductId { get; }
-        public string ProductName { get; }
+        public string ProductName { get; } = string.Empty;
         public int Available { get; }
         public int Requested { get; }
 
