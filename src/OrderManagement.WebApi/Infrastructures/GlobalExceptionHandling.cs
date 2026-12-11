@@ -37,7 +37,13 @@ namespace OrderManagement.WebApi.Infrastructures
             BaseResponse response = ex switch
             {
                 ValidationException ve => BaseResponse.Fail(
-                    ve.StatusCode, ve.Message, path, method, errors: ve.Errors),
+                    ve.StatusCode, ve.Message, path, method,
+                    code: "VALIDATION_ERROR",
+                    errors: ve.Errors),
+
+                InsufficientStockException ise => BaseResponse.Fail(
+                    ise.StatusCode, ise.Message, path, method,
+                    code: ise.ErrorCode),
 
                 AppException ae => BaseResponse.Fail(
                     ae.StatusCode, ae.Message, path, method),

@@ -14,6 +14,9 @@
         /// <summary>Human-readable summary.</summary>
         public string Message { get; init; } = string.Empty;
 
+        /// <summary>Machine-readable error code, e.g. INSUFFICIENT_STOCK.</summary>
+        public string? Code { get; init; }
+
         /// <summary>Inner exception message — only populated on 500.</summary>
         public string? InnerMessage { get; init; }
 
@@ -50,17 +53,19 @@
             string message,
             string path,
             string method,
+            string? code = null,
             string? innerMessage = null,
             IReadOnlyDictionary<string, string[]>? errors = null) =>
             new()
             {
-                IsSuccess = false,
-                StatusCode = statusCode,
-                Message = message,
-                Path = path,
-                Method = method,
+                IsSuccess    = false,
+                StatusCode   = statusCode,
+                Message      = message,
+                Code         = code,
+                Path         = path,
+                Method       = method,
                 InnerMessage = innerMessage,
-                Errors = errors
+                Errors       = errors
             };
     }
 }
