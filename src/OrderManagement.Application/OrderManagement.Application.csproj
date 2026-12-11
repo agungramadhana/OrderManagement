@@ -17,8 +17,4 @@
     <ProjectReference Include="..\OrderManagement.Domain\OrderManagement.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Order\Queries\" />
-  </ItemGroup>
-
 </Project>

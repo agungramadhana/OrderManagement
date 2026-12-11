@@ -1,16 +1,22 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using OrderManagement.Application.Features.Order.Commands.Create;
+using OrderManagement.Application.Features.Order.Queries.GetOrderById;
 using OrderManagement.Shared.Models.Orders;
 using OrderManagement.WebApi.Infrastructures.Filters;
+using System.Threading.Tasks;
 
 namespace OrderManagement.WebApi.Controllers;
 
 public class OrderController : BaseApiController
 {
-    [HttpGet]
-    public IActionResult GetOrders()
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetOrderById(Guid id, CancellationToken ct)
     {
-        return Ok();
+        var query = new GetOrderByIdQuery(id: id);
+
+        var result = await Mediator.Send(query, ct);
+
+        return StatusCode(StatusCodes.Status200OK, result);
     }
 
     [HttpPost]
