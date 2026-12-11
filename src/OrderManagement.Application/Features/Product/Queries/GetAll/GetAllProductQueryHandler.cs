@@ -18,7 +18,7 @@ namespace OrderManagement.Application.Features.Product.Queries.GetAll
 
         public async Task<List<ProductViewModel>> Handle(GetAllProductQuery request, CancellationToken cancellationToken)
         {
-            return await _repository.GetProductAsync(cancellationToken);
+            return await _repository.GetAllProductAsync(cancellationToken);
         }
     }
 }
