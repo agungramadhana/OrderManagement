@@ -37,7 +37,7 @@ public class UpdateOrderStatusCommandHandler(
             !allowed.Contains(request.status))
         {
             throw new UnprocessableEntityException(
-                $"Change status fron '{order.Status}' to '{request.status}' not allowed.");
+                $"Change status from '{order.Status}' to '{request.status}' not allowed.");
         }
 
         var previousStatus = order.Status;
