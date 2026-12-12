@@ -8,20 +8,20 @@ public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderC
     {
         RuleFor(x => x.customerId)
             .NotEmpty()
-            .WithMessage("CustomerId wajib diisi.")
+            .WithMessage("CustomerId is required.")
             .WithErrorCode("CUSTOMER_ID_REQUIRED");
 
         RuleFor(x => x.shippingAddress)
             .NotEmpty()
-            .WithMessage("ShippingAddress wajib diisi.")
+            .WithMessage("ShippingAddress is required.")
             .WithErrorCode("SHIPPING_ADDRESS_REQUIRED")
             .MaximumLength(500)
-            .WithMessage("ShippingAddress tidak boleh melebihi 500 karakter.")
+            .WithMessage("ShippingAddress is too long.")
             .WithErrorCode("SHIPPING_ADDRESS_TOO_LONG");
 
         RuleFor(x => x.orderItems)
             .NotEmpty()
-            .WithMessage("Order harus memiliki setidaknya satu item.")
+            .WithMessage("Order must have at least one item.")
             .WithErrorCode("ORDER_ITEMS_REQUIRED");
 
         RuleForEach(x => x.orderItems)
@@ -29,12 +29,12 @@ public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderC
             {
                 item.RuleFor(i => i.productId)
                     .NotEmpty()
-                    .WithMessage("ProductId wajib diisi.")
+                    .WithMessage("ProductId is required.")
                     .WithErrorCode("PRODUCT_ID_REQUIRED");
 
                 item.RuleFor(i => i.quantity)
                     .GreaterThan(0)
-                    .WithMessage("Quantity harus lebih dari 0.")
+                    .WithMessage("Quantity must be a positive number.")
                     .WithErrorCode("QUANTITY_MUST_BE_POSITIVE");
             });
 
@@ -45,7 +45,7 @@ public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderC
                 var ids = items.Select(i => i.productId).ToList();
                 return ids.Count == ids.Distinct().Count();
             })
-            .WithMessage("Order tidak boleh mengandung ProductId yang sama lebih dari satu kali.")
+            .WithMessage("Order must not contain duplicate ProductIds.")
             .WithErrorCode("DUPLICATE_PRODUCT_ID");
     }
 }

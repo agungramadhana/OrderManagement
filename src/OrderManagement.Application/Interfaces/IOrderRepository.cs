@@ -1,14 +1,16 @@
-﻿using OrderManagement.Shared.Models.Orders;
+﻿using OrderManagement.Domain.Entities;
+using OrderManagement.Shared.Models.Orders;
 using OrderManagement.Shared.Models.Paginated;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace OrderManagement.Application.Interfaces
+namespace OrderManagement.Application.Interfaces;
+
+public interface IOrderRepository
 {
-    public interface IOrderRepository
-    {
-        Task<OrderViewModel> GetOrderByIdAsync(Guid id, CancellationToken cancellationToken = default);
-        Task<PagedResult<OrderViewModel>> GetOrdersAsync(PagedOrderRequest request, CancellationToken cancellationToken = default);
-    }
+    Task<OrderViewModel> GetOrderByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<PagedResult<OrderViewModel>> GetOrdersAsync(PagedOrderRequest request, CancellationToken cancellationToken = default);
+    Task<Guid> CreateOrderAsync(Order order, CancellationToken cancellationToken = default);
+    Task UpdateOrderStatusAsync(Order order, CancellationToken cancellationToken = default);
+    Task<IdempotencyRecords?> GetIdempotencyAsync(string endpoint, string key, CancellationToken cancellationToken = default);
+    Task InsertIdempotencyAsync(IdempotencyRecords record, CancellationToken cancellationToken = default);
+    Task CompleteIdempotencyAsync(string endpoint, string key, int statusCode, string responseBody, Guid orderId, CancellationToken cancellationToken = default);
 }

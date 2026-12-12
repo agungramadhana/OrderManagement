@@ -1,5 +1,5 @@
-﻿using OrderManagement.Infrastructure.BaseResponses;
-using OrderManagement.Infrastructure.Exceptions;
+﻿using OrderManagement.Application.Exceptions;
+using OrderManagement.Infrastructure.BaseResponses;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;

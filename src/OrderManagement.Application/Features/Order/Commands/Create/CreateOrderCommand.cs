@@ -1,18 +1,13 @@
 ﻿using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Text;
-using System.Windows.Input;
 
 namespace OrderManagement.Application.Features.Order.Commands.Create;
 
 public sealed record CreateOrderCommand(
-    string key, 
-    string endpoint, 
-    Guid customerId, 
+    string key,
+    string endpoint,
+    Guid customerId,
     IReadOnlyList<CreateOrderItemsCommand> orderItems,
     string shippingAddress
-    ) : IRequest<Unit>;
+) : IRequest<Guid>;
 
 public sealed record CreateOrderItemsCommand(Guid productId, int quantity);

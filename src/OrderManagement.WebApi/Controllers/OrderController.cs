@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using OrderManagement.Application.Features.Order.Commands.Create;
+using OrderManagement.Application.Features.Order.Commands.UpdateStatus;
 using OrderManagement.Application.Features.Order.Queries.GetOrderById;
 using OrderManagement.Application.Features.Order.Queries.GetPaginatedOrder;
+using OrderManagement.Shared.Enums;
 using OrderManagement.Shared.Models.Orders;
 using OrderManagement.WebApi.Infrastructures.Filters;
-using System.Threading.Tasks;
 
 namespace OrderManagement.WebApi.Controllers;
 
@@ -13,20 +14,16 @@ public class OrderController : BaseApiController
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetOrderById(Guid id, CancellationToken ct)
     {
-        var query = new GetOrderByIdQuery(id: id);
-
-        var result = await Mediator.Send(query, ct);
-
+        var result = await Mediator.Send(new GetOrderByIdQuery(id: id), ct);
         return StatusCode(StatusCodes.Status200OK, result);
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetOrderPaginated([FromQuery]PagedOrderRequest request, CancellationToken ct)
+    public async Task<IActionResult> GetOrderPaginated(
+        [FromQuery] PagedOrderRequest request,
+        CancellationToken ct)
     {
-        var query = new GetPaginatedOrderQuery(request);
-
-        var result = await Mediator.Send(query, ct);
-
+        var result = await Mediator.Send(new GetPaginatedOrderQuery(request), ct);
         return StatusCode(StatusCodes.Status200OK, result);
     }
 
@@ -37,7 +34,7 @@ public class OrderController : BaseApiController
         CancellationToken ct)
     {
         var key      = (string)HttpContext.Items["IdempotencyKey"]!;
-        var endpoint = (string)HttpContext.Items["EndpointTemplate"]!;
+        var endpoint = (string)HttpContext.Items["Endpoint"]!;
 
         var cmd = new CreateOrderCommand(
             key:             key,
@@ -48,8 +45,21 @@ public class OrderController : BaseApiController
                                  .ToList(),
             shippingAddress: request.ShippingAddress);
 
-        var result = await Mediator.Send(cmd, ct);
+        var orderId = await Mediator.Send(cmd, ct);
+        return StatusCode(StatusCodes.Status201Created, orderId);
+    }
 
-        return StatusCode(StatusCodes.Status201Created, result);
+    [HttpPatch("{id:guid}/status")]
+    public async Task<IActionResult> UpdateOrderStatus(
+        Guid id,
+        [FromBody] UpdateOrderStatusRequest request,
+        CancellationToken ct)
+    {
+        var cmd = new UpdateOrderStatusCommand(
+            orderId:   id,
+            status: request.Status);
+
+        await Mediator.Send(cmd, ct);
+        return StatusCode(StatusCodes.Status200OK);
     }
 }

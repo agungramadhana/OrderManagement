@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderManagement.WebApi", "s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderManagement.Shared", "src\OrderManagement.Shared\OrderManagement.Shared.csproj", "{2C91A6AC-9431-4C4B-BBCC-5F9DD765FE84}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrderManagement.Application.UnitTests", "tests\OrderManagement.Application.UnitTests\OrderManagement.Application.UnitTests.csproj", "{49576E29-206B-9E13-F888-9E5E58735406}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,10 @@ Global
 		{2C91A6AC-9431-4C4B-BBCC-5F9DD765FE84}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2C91A6AC-9431-4C4B-BBCC-5F9DD765FE84}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2C91A6AC-9431-4C4B-BBCC-5F9DD765FE84}.Release|Any CPU.Build.0 = Release|Any CPU
+		{49576E29-206B-9E13-F888-9E5E58735406}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49576E29-206B-9E13-F888-9E5E58735406}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49576E29-206B-9E13-F888-9E5E58735406}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49576E29-206B-9E13-F888-9E5E58735406}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
