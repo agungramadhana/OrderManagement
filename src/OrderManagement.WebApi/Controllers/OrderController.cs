@@ -34,7 +34,7 @@ public class OrderController : BaseApiController
         CancellationToken ct)
     {
         var key = (string)HttpContext.Items["IdempotencyKey"]!;
-        var endpoint = (string)HttpContext.Items["EndpointTemplate"]!;
+        var endpoint = (string)HttpContext.Items["Endpoint"]!;
 
         var cmd = new CreateOrderCommand(
             key: key,
