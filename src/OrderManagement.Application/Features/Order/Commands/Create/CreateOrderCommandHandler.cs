@@ -89,14 +89,17 @@ public class CreateOrderCommandHandler(
     {
         var sortedItems = request.orderItems.OrderBy(x => x.productId).ToList();
 
+        var products = await productRepository.GetProductsByIdsAsync(
+            sortedItems.Select(x => x.productId).ToList(), cancellationToken);
+
+        var productMap = products.ToDictionary(x => x.Id);
+
         var orderItems = new List<OrderItems>();
         decimal totalAmount = 0;
 
         foreach (var item in sortedItems)
         {
-            var product = await productRepository.GetProductByIdAsync(item.productId, cancellationToken);
-
-            if (product is null)
+            if (!productMap.TryGetValue(item.productId, out var product))
                 throw new NotFoundException($"Product with Id '{item.productId}' not found.");
 
             var affected = await productRepository.DeductProductStockAsync(item.productId, item.quantity, cancellationToken);

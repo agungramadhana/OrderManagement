@@ -32,13 +32,16 @@ public class CreateOrderCommandHandlerTests
                          new Exception()))
                  );
 
-        productRepo.GetProductByIdAsync(_productId, Arg.Any<CancellationToken>())
-                   .Returns(new Product
+        productRepo.GetProductsByIdsAsync(Arg.Any<List<Guid>>(), Arg.Any<CancellationToken>())
+                   .Returns(new List<Product>
                    {
-                       Id            = _productId,
-                       Name          = "Produk Test",
-                       StockQuantity = 100,
-                       Price         = 50_000m
+                       new Product
+                       {
+                           Id            = _productId,
+                           Name          = "Produk Test",
+                           StockQuantity = 100,
+                           Price         = 50_000m
+                       }
                    });
 
         productRepo.DeductProductStockAsync(_productId, 5, Arg.Any<CancellationToken>())
@@ -106,6 +109,9 @@ public class CreateOrderCommandHandlerTests
               .CompleteIdempotencyAsync(
                   cmd.endpoint, cmd.key, 201,
                   Arg.Any<string>(), _orderId, Arg.Any<CancellationToken>());
+
+        await productRepo.Received(1)
+              .GetProductsByIdsAsync(Arg.Any<List<Guid>>(), Arg.Any<CancellationToken>());
 
         await productRepo.Received(1)
               .DeductProductStockAsync(_productId, 5, Arg.Any<CancellationToken>());

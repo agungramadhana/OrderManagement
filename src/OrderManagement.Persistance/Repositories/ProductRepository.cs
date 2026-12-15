@@ -15,11 +15,12 @@ public class ProductRepository : IProductRepository
         _dbContext = dbContext;
     }
 
-    public async Task<Product?> GetProductByIdAsync(Guid productId, CancellationToken cancellationToken = default)
+    public async Task<List<Product>> GetProductsByIdsAsync(List<Guid> productIds, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Entity<Product>()
             .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == productId && !p.IsDeleted, cancellationToken);
+            .Where(x => productIds.Contains(x.Id) && !x.IsDeleted)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<List<ProductViewModel>> GetAllProductAsync(CancellationToken cancellationToken = default)
