@@ -14,15 +14,15 @@ namespace OrderManagement.WebApi.Infrastructures.Filters
 
         private static readonly JsonSerializerOptions _jsonOptions = new()
         {
-            PropertyNamingPolicy   = JsonNamingPolicy.CamelCase,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            Converters             = { new JsonStringEnumConverter() }
+            Converters = { new JsonStringEnumConverter() }
         };
 
         public void OnActionExecuting(ActionExecutingContext context)
         {
-            var http   = context.HttpContext;
-            var path   = http.Request.Path.HasValue ? http.Request.Path.Value! : string.Empty;
+            var http = context.HttpContext;
+            var path = http.Request.Path.HasValue ? http.Request.Path.Value! : string.Empty;
             var method = http.Request.Method;
 
             if (!http.Request.Headers.TryGetValue("Idempotency-Key", out var keyValues)
@@ -50,8 +50,8 @@ namespace OrderManagement.WebApi.Infrastructures.Filters
                 ? "/" + re.RoutePattern.RawText
                 : path;
 
-            http.Items["IdempotencyKey"]      = key;
-            http.Items["Endpoint"]    = endpoint;
+            http.Items["IdempotencyKey"] = key;
+            http.Items["Endpoint"] = endpoint;
         }
 
         public void OnActionExecuted(ActionExecutedContext context) { }

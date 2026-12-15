@@ -29,9 +29,9 @@ public class ProductRepository : IProductRepository
             .Where(x => !x.IsDeleted)
             .Select(x => new ProductViewModel
             {
-                Id   = x.Id,
+                Id = x.Id,
                 Name = x.Name,
-                Price         = x.Price,
+                Price = x.Price,
                 StockQuantity = x.StockQuantity
             })
             .ToListAsync(cancellationToken);

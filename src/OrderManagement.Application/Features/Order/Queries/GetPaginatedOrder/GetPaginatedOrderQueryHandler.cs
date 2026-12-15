@@ -8,7 +8,7 @@ using System.Text;
 
 namespace OrderManagement.Application.Features.Order.Queries.GetPaginatedOrder
 {
-    public class GetPaginatedOrderHandler(IOrderRepository repository) : IRequestHandler<GetPaginatedOrderQuery, PagedResult<OrderViewModel>>
+    public class GetPaginatedOrderQueryHandler(IOrderRepository repository) : IRequestHandler<GetPaginatedOrderQuery, PagedResult<OrderViewModel>>
     {
         public async Task<PagedResult<OrderViewModel>> Handle(GetPaginatedOrderQuery request, CancellationToken cancellationToken)
         {

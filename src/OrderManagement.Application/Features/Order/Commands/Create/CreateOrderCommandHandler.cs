@@ -31,8 +31,7 @@ public class CreateOrderCommandHandler(
                 if (existing.RequestHash != requestHash)
                     throw new UnprocessableEntityException("Idempotency-Key sudah dipakai dengan payload berbeda.");
 
-                logger.LogWarning("Idempotent replay: key={Key} endpoint={Endpoint} orderId={OrderId}",
-                    request.key, request.endpoint, existing.OrderId);
+                logger.LogWarning($"Idempotent replay: key={request.key} endpoint={request.endpoint} orderId={existing.OrderId}");
                 return existing.OrderId!.Value;
             }
 
@@ -41,12 +40,12 @@ public class CreateOrderCommandHandler(
 
         var idempotencyRecord = new IdempotencyRecords
         {
-            Id          = Guid.NewGuid(),
-            Key         = request.key,
-            Endpoint    = request.endpoint,
+            Id = Guid.NewGuid(),
+            Key = request.key,
+            Endpoint = request.endpoint,
             RequestHash = requestHash,
-            Status      = StatusEnum.InProgress,
-            ExpiresAt   = DateTime.UtcNow.AddHours(24)
+            Status = StatusEnum.InProgress,
+            ExpiresAt = DateTime.UtcNow.AddHours(24)
         };
 
         try
@@ -80,30 +79,30 @@ public class CreateOrderCommandHandler(
 
             orderItems.Add(new OrderItems
             {
-                Id        = Guid.NewGuid(),
+                Id = Guid.NewGuid(),
                 ProductId = item.productId,
-                Quantity  = item.quantity,
+                Quantity = item.quantity,
                 UnitPrice = unitPrice
             });
         }
 
         var order = new DomainOrder
         {
-            Id              = Guid.NewGuid(),
-            CustomerId      = request.customerId,
+            Id = Guid.NewGuid(),
+            CustomerId = request.customerId,
             ShippingAddress = request.shippingAddress,
-            TotalAmount     = totalAmount,
-            Status          = OrderStatusEnum.Pending,
-            OrderItems      = orderItems
+            TotalAmount = totalAmount,
+            Status = OrderStatusEnum.Pending,
+            OrderItems = orderItems
         };
 
         await orderRepository.CreateOrderAsync(order, cancellationToken);
 
         await orderRepository.CompleteIdempotencyAsync(
             request.endpoint, request.key,
-            statusCode:   201,
+            statusCode: 201,
             responseBody: order.Id.ToString(),
-            orderId:      order.Id,
+            orderId: order.Id,
             cancellationToken);
 
         logger.LogInformation("Order {OrderId} created by customer {CustomerId} total {Total}",

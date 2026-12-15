@@ -17,9 +17,9 @@ public class UpdateOrderStatusCommandHandler(
 {
     private static readonly Dictionary<OrderStatusEnum, OrderStatusEnum[]> _allowedTransitions = new()
     {
-        [OrderStatusEnum.Pending]   = [OrderStatusEnum.Confirmed, OrderStatusEnum.Cancelled],
-        [OrderStatusEnum.Confirmed] = [OrderStatusEnum.Shipped,   OrderStatusEnum.Cancelled],
-        [OrderStatusEnum.Shipped]   = [OrderStatusEnum.Delivered],
+        [OrderStatusEnum.Pending] = [OrderStatusEnum.Confirmed, OrderStatusEnum.Cancelled],
+        [OrderStatusEnum.Confirmed] = [OrderStatusEnum.Shipped, OrderStatusEnum.Cancelled],
+        [OrderStatusEnum.Shipped] = [OrderStatusEnum.Delivered],
         [OrderStatusEnum.Delivered] = [],
         [OrderStatusEnum.Cancelled] = []
     };

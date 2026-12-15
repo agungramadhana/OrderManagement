@@ -33,14 +33,14 @@ public class OrderController : BaseApiController
         [FromBody] CreateOrderRequest request,
         CancellationToken ct)
     {
-        var key      = (string)HttpContext.Items["IdempotencyKey"]!;
-        var endpoint = (string)HttpContext.Items["Endpoint"]!;
+        var key = (string)HttpContext.Items["IdempotencyKey"]!;
+        var endpoint = (string)HttpContext.Items["EndpointTemplate"]!;
 
         var cmd = new CreateOrderCommand(
-            key:             key,
-            endpoint:        endpoint,
-            customerId:      request.CustomerId,
-            orderItems:      request.OrderItems
+            key: key,
+            endpoint: endpoint,
+            customerId: request.CustomerId,
+            orderItems: request.OrderItems
                                  .Select(i => new CreateOrderItemsCommand(i.ProductId, i.Quantity))
                                  .ToList(),
             shippingAddress: request.ShippingAddress);
@@ -56,7 +56,7 @@ public class OrderController : BaseApiController
         CancellationToken ct)
     {
         var cmd = new UpdateOrderStatusCommand(
-            orderId:   id,
+            orderId: id,
             status: request.Status);
 
         await Mediator.Send(cmd, ct);

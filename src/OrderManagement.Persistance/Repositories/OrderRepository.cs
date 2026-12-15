@@ -28,19 +28,19 @@ public class OrderRepository : IOrderRepository
             .Where(x => x.Id == id && !x.IsDeleted)
             .Select(x => new OrderViewModel
             {
-                Id              = x.Id,
-                CustomerId      = x.CustomerId,
+                Id = x.Id,
+                CustomerId = x.CustomerId,
                 ShippingAddress = x.ShippingAddress,
-                TotalAmount     = x.TotalAmount,
-                Status          = x.Status,
-                CreatedDate     = x.CreatedAt,
-                OrderItems      = x.OrderItems.Select(item => new OrderItemsViewModel
+                TotalAmount = x.TotalAmount,
+                Status = x.Status,
+                CreatedDate = x.CreatedAt,
+                OrderItems = x.OrderItems.Select(item => new OrderItemsViewModel
                 {
-                    Id          = item.Id,
-                    ProductId   = item.ProductId,
+                    Id = item.Id,
+                    ProductId = item.ProductId,
                     ProductName = item.Product.Name,
-                    Quantity    = item.Quantity,
-                    UnitPrice   = item.UnitPrice
+                    Quantity = item.Quantity,
+                    UnitPrice = item.UnitPrice
                 }).ToList()
             })
             .FirstOrDefaultAsync(cancellationToken);
@@ -73,12 +73,12 @@ public class OrderRepository : IOrderRepository
         return await query
             .Select(x => new OrderViewModel
             {
-                Id              = x.Id,
-                CustomerId      = x.CustomerId,
+                Id = x.Id,
+                CustomerId = x.CustomerId,
                 ShippingAddress = x.ShippingAddress,
-                TotalAmount     = x.TotalAmount,
-                Status          = x.Status,
-                CreatedDate     = x.CreatedAt
+                TotalAmount = x.TotalAmount,
+                Status = x.Status,
+                CreatedDate = x.CreatedAt
             })
             .OrderByDescending(x => x.CreatedDate)
             .ThenBy(x => x.Id)
@@ -122,10 +122,10 @@ public class OrderRepository : IOrderRepository
         await _dbContext.Entity<IdempotencyRecords>()
             .Where(r => r.Endpoint == endpoint && r.Key == key)
             .ExecuteUpdateAsync(s => s
-                .SetProperty(r => r.Status,             StatusEnum.Completed)
+                .SetProperty(r => r.Status, StatusEnum.Completed)
                 .SetProperty(r => r.ResponseStatusCode, statusCode)
-                .SetProperty(r => r.ResponseBody,       responseBody)
-                .SetProperty(r => r.OrderId,            orderId),
+                .SetProperty(r => r.ResponseBody, responseBody)
+                .SetProperty(r => r.OrderId, orderId),
             cancellationToken);
     }
 }
