@@ -92,10 +92,23 @@ public class OrderRepository : IOrderRepository
         return order.Id;
     }
 
-    public async Task UpdateOrderStatusAsync(Order order, CancellationToken cancellationToken = default)
+    public async Task<Order?> GetOrderWithItemsAsync(Guid orderId, CancellationToken cancellationToken = default)
     {
-        _dbContext.Entity<Order>().Update(order);
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        return await _dbContext.Entity<Order>()
+            .AsNoTracking()
+            .Include(x => x.OrderItems.Where(i => !i.IsDeleted))
+            .FirstOrDefaultAsync(x => x.Id == orderId && !x.IsDeleted, cancellationToken);
+    }
+
+    public async Task<int> TransitionStatusAsync(Guid orderId, OrderStatusEnum expectedStatus, OrderStatusEnum newStatus, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Entity<Order>()
+            .Where(x => x.Id == orderId && x.Status == expectedStatus && !x.IsDeleted)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.Status, newStatus)
+                .SetProperty(x => x.UpdatedBy, Guid.Empty.ToString())
+                .SetProperty(x => x.UpdatedAt, DateTime.UtcNow),
+                cancellationToken);
     }
 
     public async Task<IdempotencyRecords?> GetIdempotencyAsync(string endpoint, string key, CancellationToken cancellationToken = default)

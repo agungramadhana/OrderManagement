@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
-using NSubstitute.ExceptionExtensions;
 using OrderManagement.Application.Exceptions;
 using OrderManagement.Application.Features.Order.Commands.Create;
 using OrderManagement.Application.Interfaces;
@@ -16,8 +15,9 @@ public class CreateOrderCommandHandlerTests
     private static readonly Guid _productId = Guid.NewGuid();
     private static readonly Guid _orderId   = Guid.NewGuid();
 
-    private static (IOrderRepository orderRepo, IProductRepository productRepo) BuildSharedMocks()
+    private static (IApplicationDbContext dbContext, IOrderRepository orderRepo, IProductRepository productRepo) BuildSharedMocks()
     {
+        var dbContext = Substitute.For<IApplicationDbContext>();
         var orderRepo   = Substitute.For<IOrderRepository>();
         var productRepo = Substitute.For<IProductRepository>();
 
@@ -53,12 +53,12 @@ public class CreateOrderCommandHandlerTests
                      Arg.Any<Guid>(), Arg.Any<CancellationToken>())
                  .Returns(Task.CompletedTask);
 
-        return (orderRepo, productRepo);
+        return (dbContext, orderRepo, productRepo);
     }
 
     private static CreateOrderCommandHandler BuildHandler(
-        IOrderRepository orderRepo, IProductRepository productRepo) =>
-        new(orderRepo, productRepo, NullLogger<CreateOrderCommandHandler>.Instance);
+        IApplicationDbContext dbContext, IOrderRepository orderRepo, IProductRepository productRepo) =>
+        new(dbContext, orderRepo, productRepo, NullLogger<CreateOrderCommandHandler>.Instance);
 
     [Fact]
     public async Task SameKey_TwoRequestsConcurrent_OneSucceeds_OneGets409_OneOrderCreated()
@@ -71,13 +71,11 @@ public class CreateOrderCommandHandlerTests
             shippingAddress: "Jl. Test No. 1"
         );
 
-        var (orderRepo, productRepo) = BuildSharedMocks();
-        var handler = BuildHandler(orderRepo, productRepo);
+        var (dbContext, orderRepo, productRepo) = BuildSharedMocks();
+        var handler = BuildHandler(dbContext, orderRepo, productRepo);
 
-        // Barrier memastikan kedua Task.Run mulai pada saat yang sama
         var barrier = new Barrier(participantCount: 2);
 
-        //execute 2 task secara bersamaan, task 2 akan gagal karena constraint unik (endpoint, key) di DB
         var task1 = Task.Run(async () =>
         {
             barrier.SignalAndWait();
@@ -92,29 +90,33 @@ public class CreateOrderCommandHandlerTests
 
         var results = await Task.WhenAll(task1, task2);
 
-        var exceptions = results.Where(r => r is not null).ToList();
-        var successes  = results.Where(r => r is null).ToList();
+        var exceptions = results.Where(x => x is not null).ToList();
+        var successes  = results.Where(x => x is null).ToList();
 
-        // Tepat satu berhasil (null = tidak ada exception)
         Assert.Single(successes);
 
-        // request ke dua gagal dengan 409
         Assert.Single(exceptions);
         var conflict = Assert.IsType<ConflictException>(exceptions[0]);
         Assert.Equal(409, conflict.StatusCode);
 
-        // Order hanya dibuat satu kali
         await orderRepo.Received(1)
               .CreateOrderAsync(Arg.Any<DomainOrder>(), Arg.Any<CancellationToken>());
 
-        // Idempotency di-complete satu kali 
         await orderRepo.Received(1)
               .CompleteIdempotencyAsync(
                   cmd.endpoint, cmd.key, 201,
                   Arg.Any<string>(), _orderId, Arg.Any<CancellationToken>());
 
-        // Stok hanya dikurangin satu kali
         await productRepo.Received(1)
               .DeductProductStockAsync(_productId, 5, Arg.Any<CancellationToken>());
+
+        await dbContext.Received(2)
+              .BeginTransactionAsync(Arg.Any<CancellationToken>());
+
+        await dbContext.Received(1)
+              .CommitTransactionAsync(Arg.Any<CancellationToken>());
+
+        await dbContext.Received(1)
+              .RollbackTransactionAsync(Arg.Any<CancellationToken>());
     }
 }

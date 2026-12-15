@@ -11,7 +11,8 @@ namespace OrderManagement.Domain.EntitiesConfigurations
     {
         public override void EntityConfiguration(EntityTypeBuilder<Product> builder)
         {
-            builder.ToTable($"M_{nameof(Product)}");
+            builder.ToTable($"M_{nameof(Product)}", table =>
+                table.HasCheckConstraint("CK_M_Product_StockQuantity", "[StockQuantity] >= 0"));
 
             builder.Property(p => p.Name)
                 .IsRequired()

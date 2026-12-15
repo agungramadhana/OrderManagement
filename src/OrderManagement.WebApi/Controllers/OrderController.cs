@@ -62,4 +62,15 @@ public class OrderController : BaseApiController
         await Mediator.Send(cmd, ct);
         return StatusCode(StatusCodes.Status200OK);
     }
+
+    [HttpPost("{id:guid}/cancel")]
+    public async Task<IActionResult> CancelOrder(Guid id, CancellationToken ct)
+    {
+        var cmd = new UpdateOrderStatusCommand(
+            orderId: id,
+            status: OrderStatusEnum.Cancelled);
+
+        await Mediator.Send(cmd, ct);
+        return StatusCode(StatusCodes.Status200OK);
+    }
 }

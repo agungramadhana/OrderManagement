@@ -211,7 +211,10 @@ namespace OrderManagement.Persistance.Migrations
                     b.HasIndex("Id")
                         .IsUnique();
 
-                    b.ToTable("M_Product", (string)null);
+                    b.ToTable("M_Product", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_M_Product_StockQuantity", "[StockQuantity] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("OrderManagement.Domain.Entities.OrderItems", b =>

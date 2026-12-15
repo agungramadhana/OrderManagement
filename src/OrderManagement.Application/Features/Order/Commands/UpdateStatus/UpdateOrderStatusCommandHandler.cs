@@ -1,7 +1,5 @@
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using OrderManagement.Application;
 using OrderManagement.Application.Exceptions;
 using OrderManagement.Application.Interfaces;
 using OrderManagement.Shared.Enums;
@@ -10,7 +8,7 @@ using DomainOrder = OrderManagement.Domain.Entities.Order;
 namespace OrderManagement.Application.Features.Order.Commands.UpdateStatus;
 
 public class UpdateOrderStatusCommandHandler(
-    IApplicationDbContext dbContext,
+    IOrderRepository orderRepository,
     IProductRepository productRepository,
     ILogger<UpdateOrderStatusCommandHandler> logger
 ) : IRequestHandler<UpdateOrderStatusCommand>
@@ -26,9 +24,7 @@ public class UpdateOrderStatusCommandHandler(
 
     public async Task Handle(UpdateOrderStatusCommand request, CancellationToken cancellationToken)
     {
-        var order = await dbContext.Entity<DomainOrder>()
-            .Include(o => o.OrderItems.Where(i => !i.IsDeleted))
-            .FirstOrDefaultAsync(o => o.Id == request.orderId && !o.IsDeleted, cancellationToken);
+        var order = await orderRepository.GetOrderWithItemsAsync(request.orderId, cancellationToken);
 
         if (order is null)
             throw new NotFoundException("Order not found.");
@@ -40,24 +36,20 @@ public class UpdateOrderStatusCommandHandler(
                 $"Change status from '{order.Status}' to '{request.status}' not allowed.");
         }
 
+        var affected = await orderRepository.TransitionStatusAsync(
+            request.orderId, order.Status, request.status, cancellationToken);
+
+        if (affected == 0)
+            throw new ConflictException("Order already changes, please try again");
+
         var previousStatus = order.Status;
-        order.Status = request.status;
 
         if (request.status == OrderStatusEnum.Cancelled)
         {
-            foreach (var item in order.OrderItems)
+            foreach (var item in order.OrderItems.OrderBy(x => x.ProductId))
             {
                 await productRepository.AddStockAsync(item.ProductId, item.Quantity, cancellationToken);
             }
-        }
-
-        try
-        {
-            await dbContext.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            throw new ConflictException("Order already changes, please try again");
         }
 
         logger.LogInformation("Order {OrderId} status change from {From} to {To}",

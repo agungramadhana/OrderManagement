@@ -13,6 +13,7 @@ using DomainOrder = OrderManagement.Domain.Entities.Order;
 namespace OrderManagement.Application.Features.Order.Commands.Create;
 
 public class CreateOrderCommandHandler(
+    IApplicationDbContext dbContext,
     IOrderRepository orderRepository,
     IProductRepository productRepository,
     ILogger<CreateOrderCommandHandler> logger
@@ -38,7 +39,42 @@ public class CreateOrderCommandHandler(
             throw new ConflictException("Request sedang diproses. Coba lagi beberapa saat.");
         }
 
-        var idempotencyRecord = new IdempotencyRecords
+        await dbContext.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            await InsertIdempotencyAsync(request, requestHash, cancellationToken);
+
+            var order = await CreateOrderCoreAsync(request, cancellationToken);
+
+            await orderRepository.CompleteIdempotencyAsync(
+                request.endpoint, request.key,
+                statusCode: 201,
+                responseBody: order.Id.ToString(),
+                orderId: order.Id,
+                cancellationToken);
+
+            await dbContext.CommitTransactionAsync(cancellationToken);
+
+            logger.LogInformation("Order {OrderId} created by customer {CustomerId} total {Total}",
+                order.Id, request.customerId, order.TotalAmount);
+
+            return order.Id;
+        }
+        catch (DbUpdateException)
+        {
+            await dbContext.RollbackTransactionAsync(cancellationToken);
+            throw new ConflictException("Request on process. please try again.");
+        }
+        catch
+        {
+            await dbContext.RollbackTransactionAsync(cancellationToken);
+            throw;
+        }
+    }
+
+    private async Task InsertIdempotencyAsync(CreateOrderCommand request, string requestHash, CancellationToken cancellationToken)
+    {
+        await orderRepository.InsertIdempotencyAsync(new IdempotencyRecords
         {
             Id = Guid.NewGuid(),
             Key = request.key,
@@ -46,18 +82,12 @@ public class CreateOrderCommandHandler(
             RequestHash = requestHash,
             Status = StatusEnum.InProgress,
             ExpiresAt = DateTime.UtcNow.AddHours(24)
-        };
+        }, cancellationToken);
+    }
 
-        try
-        {
-            await orderRepository.InsertIdempotencyAsync(idempotencyRecord, cancellationToken);
-        }
-        catch (DbUpdateException)
-        {
-            throw new ConflictException("Request on process. please try again.");
-        }
-
-        var sortedItems = request.orderItems.OrderBy(i => i.productId).ToList();
+    private async Task<DomainOrder> CreateOrderCoreAsync(CreateOrderCommand request, CancellationToken cancellationToken)
+    {
+        var sortedItems = request.orderItems.OrderBy(x => x.productId).ToList();
 
         var orderItems = new List<OrderItems>();
         decimal totalAmount = 0;
@@ -74,15 +104,14 @@ public class CreateOrderCommandHandler(
             if (affected == 0)
                 throw new InsufficientStockException(product.Id, product.Name, product.StockQuantity, item.quantity);
 
-            var unitPrice = product.Price;
-            totalAmount += unitPrice * item.quantity;
+            totalAmount += product.Price * item.quantity;
 
             orderItems.Add(new OrderItems
             {
                 Id = Guid.NewGuid(),
                 ProductId = item.productId,
                 Quantity = item.quantity,
-                UnitPrice = unitPrice
+                UnitPrice = product.Price
             });
         }
 
@@ -97,18 +126,7 @@ public class CreateOrderCommandHandler(
         };
 
         await orderRepository.CreateOrderAsync(order, cancellationToken);
-
-        await orderRepository.CompleteIdempotencyAsync(
-            request.endpoint, request.key,
-            statusCode: 201,
-            responseBody: order.Id.ToString(),
-            orderId: order.Id,
-            cancellationToken);
-
-        logger.LogInformation("Order {OrderId} created by customer {CustomerId} total {Total}",
-            order.Id, order.CustomerId, order.TotalAmount);
-
-        return order.Id;
+        return order;
     }
 
     private static string ComputeHash(CreateOrderCommand request)
@@ -118,8 +136,8 @@ public class CreateOrderCommandHandler(
             request.customerId,
             request.shippingAddress,
             items = request.orderItems
-                .OrderBy(i => i.productId)
-                .Select(i => new { i.productId, i.quantity })
+                .OrderBy(x => x.productId)
+                .Select(x => new { x.productId, x.quantity })
         });
 
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(normalized));
